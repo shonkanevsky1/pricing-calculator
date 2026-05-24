@@ -22,10 +22,10 @@ const pricingGroups = {
     { name: "Underglow One Side", charge: 2000, shop: 0, code: "UG", kind: "finish" },
   ],
   text: [
-    { name: "Xenon Lights", charge: 0, shop: 0, code: "XL", note: "text only", kind: "text" },
-    { name: "Livery", charge: 0, shop: 0, code: "Livery", note: "text only", kind: "text" },
-    { name: "Plate", charge: 0, shop: 0, code: "Plate", note: "text only", kind: "text" },
-    { name: "Tint", charge: 0, shop: 0, code: "Tint", note: "text only", kind: "text" },
+    { name: "Xenon Lights", charge: 0, shop: 0, code: "XL", note: "enter price", kind: "text", promptPrice: true },
+    { name: "Livery", charge: 0, shop: 0, code: "Livery", note: "enter price", kind: "text", promptPrice: true },
+    { name: "Plate", charge: 0, shop: 0, code: "Plate", note: "enter price", kind: "text", promptPrice: true },
+    { name: "Tint", charge: 0, shop: 0, code: "Tint", note: "enter price", kind: "text", promptPrice: true },
   ],
 };
 
@@ -73,6 +73,45 @@ function addItem(item) {
   renderReceipt();
 }
 
+function readPrice(label) {
+  const value = window.prompt(label, "0");
+
+  if (value === null) {
+    return null;
+  }
+
+  const cleanedValue = value.replace(/[$,\s]/g, "");
+  const price = Number(cleanedValue);
+
+  if (!Number.isFinite(price) || price < 0) {
+    window.alert("Please enter a valid price.");
+    return readPrice(label);
+  }
+
+  return price;
+}
+
+function addPriceButtonItem(item) {
+  if (!item.promptPrice) {
+    addItem(item);
+    return;
+  }
+
+  const charge = readPrice(`Client price for ${item.name}`);
+
+  if (charge === null) {
+    return;
+  }
+
+  const shop = readPrice(`Shop cost for ${item.name}`);
+
+  if (shop === null) {
+    return;
+  }
+
+  addItem({ ...item, charge, shop });
+}
+
 function removeItem(id) {
   state.items = state.items.filter((item) => item.id !== id);
   renderReceipt();
@@ -91,7 +130,7 @@ function renderButtons() {
       <span class="button-meta">${item.note || item.code}</span>
       <span class="button-price">${formatMoney(item.charge)} client / ${formatMoney(item.shop)} shop</span>
     `;
-    button.addEventListener("click", () => addItem(item));
+    button.addEventListener("click", () => addPriceButtonItem(item));
     buttonGrid.append(button);
   });
 }
