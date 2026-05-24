@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shop Pricing Calculator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="panel summary-panel" aria-label="Current total">
+        <div>
+          <p class="eyebrow">Pricing calculator</p>
+          <h1>Build the job by pressing buttons</h1>
+        </div>
+
+        <div class="totals">
+          <div>
+            <span>Customer charge</span>
+            <strong id="chargeTotal">$0</strong>
+          </div>
+          <div>
+            <span>Shop cost</span>
+            <strong id="shopTotal">$0</strong>
+          </div>
+          <div>
+            <span>Profit</span>
+            <strong id="profitTotal">$0</strong>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button id="undoButton" type="button" class="ghost-button">Undo</button>
+          <button id="clearButton" type="button" class="danger-button">Clear</button>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="panel menu-panel">
+          <div class="tabs" role="tablist" aria-label="Pricing groups">
+            <button class="tab is-active" type="button" data-tab="cosmetic">Cosmetic</button>
+            <button class="tab" type="button" data-tab="paint">Paint</button>
+            <button class="tab" type="button" data-tab="roadside">Roadside</button>
+          </div>
+
+          <div id="buttonGrid" class="button-grid" aria-live="polite"></div>
+        </div>
+
+        <aside class="panel receipt-panel" aria-label="Job receipt">
+          <div class="receipt-header">
+            <h2>Job items</h2>
+            <span id="itemCount">0 items</span>
+          </div>
+
+          <div id="receiptList" class="receipt-list">
+            <p class="empty-state">Press a price button to add it here.</p>
+          </div>
+
+          <label class="custom-line">
+            <span>Custom item</span>
+            <input id="customName" type="text" placeholder="Example: Repair discount" />
+          </label>
+
+          <div class="custom-row">
+            <label>
+              <span>Charge</span>
+              <input id="customCharge" type="number" min="0" step="50" placeholder="0" />
+            </label>
+            <label>
+              <span>Shop cost</span>
+              <input id="customShop" type="number" min="0" step="50" placeholder="0" />
+            </label>
+          </div>
+
+          <button id="addCustomButton" type="button" class="primary-button">Add custom</button>
+        </aside>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
