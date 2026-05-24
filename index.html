@@ -38,9 +38,9 @@
       <section class="workspace">
         <div class="panel menu-panel">
           <div class="tabs" role="tablist" aria-label="Pricing groups">
-            <button class="tab is-active" type="button" data-tab="cosmetic">Cosmetic</button>
-            <button class="tab" type="button" data-tab="paint">Paint</button>
-            <button class="tab" type="button" data-tab="roadside">Roadside</button>
+            <button class="tab is-active" type="button" data-tab="paint">Paint</button>
+            <button class="tab" type="button" data-tab="cosmetic">Cosmetic</button>
+            <button class="tab" type="button" data-tab="text">Text Only</button>
           </div>
 
           <div id="buttonGrid" class="button-grid" aria-live="polite"></div>
@@ -56,9 +56,15 @@
             <p class="empty-state">Press a price button to add it here.</p>
           </div>
 
+          <label class="copy-line">
+            <span>Copy text</span>
+            <textarea id="copyText" readonly placeholder="Paint, Wheels, XC"></textarea>
+          </label>
+          <button id="copyButton" type="button" class="primary-button">Copy text</button>
+
           <label class="custom-line">
             <span>Custom item</span>
-            <input id="customName" type="text" placeholder="Example: Repair discount" />
+            <input id="customName" type="text" placeholder="Example: Plate" />
           </label>
 
           <div class="custom-row">
@@ -71,6 +77,10 @@
               <input id="customShop" type="number" min="0" step="50" placeholder="0" />
             </label>
           </div>
+          <label class="custom-line custom-code">
+            <span>Text label</span>
+            <input id="customCode" type="text" placeholder="Example: Plate" />
+          </label>
 
           <button id="addCustomButton" type="button" class="primary-button">Add custom</button>
         </aside>

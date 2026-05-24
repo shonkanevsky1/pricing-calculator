@@ -26,7 +26,8 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 
@@ -185,6 +186,10 @@ label span {
   background: #f2eeee;
 }
 
+.price-button[data-kind="text"] {
+  background: #e5f0fb;
+}
+
 .group-heading {
   grid-column: 1 / -1;
   padding: 9px 12px;
@@ -269,9 +274,14 @@ label span {
 }
 
 .custom-line,
+.copy-line,
 .custom-row {
   display: grid;
   gap: 8px;
+}
+
+.copy-line {
+  margin-bottom: 10px;
 }
 
 .custom-row {
@@ -279,13 +289,26 @@ label span {
   margin-top: 10px;
 }
 
-input {
+input,
+textarea {
   width: 100%;
-  min-height: 42px;
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #ffffff;
+}
+
+input {
+  min-height: 42px;
+}
+
+textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.custom-code {
+  margin-top: 10px;
 }
 
 .primary-button,

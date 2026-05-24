@@ -1,52 +1,36 @@
 const pricingGroups = {
-  cosmetic: [
-    { name: "Other Cosmetic Pricing", charge: 0, shop: 0, note: "section header", kind: "section", disabled: true },
-    { name: "Xenon Colour", charge: 1000, shop: 0, kind: "finish" },
-    { name: "Stance Menu", charge: 5000, shop: 0, kind: "finish" },
-    { name: "Wheels", charge: 2000, shop: 0, kind: "finish" },
-    { name: "Bike Wheels", charge: 1000, shop: 0, note: "each", kind: "finish" },
-    { name: "Tire Smoke", charge: 500, shop: 0, kind: "finish" },
-    { name: "Underglow", charge: 0, shop: 0, note: "section header", kind: "section", disabled: true },
-    { name: "Full Layout", charge: 8000, shop: 0, kind: "finish" },
-    { name: "One Side Layout", charge: 2000, shop: 0, kind: "finish" },
-    { name: "Underglow Colour", charge: 0, shop: 0, kind: "finish" },
-  ],
   paint: [
-    { name: "Paint Menu Pricing", charge: 0, shop: 0, note: "section header", kind: "section", disabled: true },
-    { name: "Pedal Bikes", charge: 0, shop: 500, kind: "paint" },
-    { name: "Motorcycles", charge: 1000, shop: 2000, kind: "paint" },
-    { name: "Cars", charge: 2000, shop: 4000, kind: "paint" },
-    { name: "SUVs / Trucks", charge: 2500, shop: 5000, kind: "paint" },
-    { name: "Paint Finishes Pricing", charge: 0, shop: 0, note: "section header", kind: "section", disabled: true },
-    { name: "Primary to Chrome", charge: 3000, shop: 0, kind: "finish" },
-    { name: "Primary to Metals", charge: 1000, shop: 0, kind: "finish" },
-    { name: "Primary to Matte", charge: 1000, shop: 0, kind: "finish" },
-    { name: "Primary to Metallic", charge: 1000, shop: 0, kind: "finish" },
-    { name: "Primary to Pearlescent", charge: 1000, shop: 0, kind: "finish" },
-    { name: "Primary to idk (Special Material)", charge: 1000, shop: 0, kind: "finish" },
-    { name: "Any Secondary Finish", charge: 1000, shop: 0, kind: "finish" },
+    { name: "Pedal Bikes Paint", charge: 0, shop: 0, code: "Paint", kind: "paint" },
+    { name: "Motorcycles Paint", charge: 1000, shop: 0, code: "Paint", kind: "paint" },
+    { name: "Cars Paint", charge: 2000, shop: 0, code: "Paint", kind: "paint" },
+    { name: "SUVs / Trucks Paint", charge: 2500, shop: 0, code: "Paint", kind: "paint" },
+    { name: "Pedal Bikes Chameleon", charge: 500, shop: 0, code: "Chameleon", kind: "paint" },
+    { name: "Motorcycles Chameleon", charge: 2000, shop: 0, code: "Chameleon", kind: "paint" },
+    { name: "Cars Chameleon", charge: 4000, shop: 0, code: "Chameleon", kind: "paint" },
+    { name: "SUVs / Trucks Chameleon", charge: 5000, shop: 0, code: "Chameleon", kind: "paint" },
+    { name: "Primary Paint Type to Chrome", charge: 3000, shop: 0, code: "PPT", kind: "finish" },
+    { name: "Primary Paint Type", charge: 1000, shop: 0, code: "PPT", kind: "finish" },
+    { name: "Secondary Paint Type", charge: 1000, shop: 0, code: "SPT", kind: "finish" },
   ],
-  roadside: [
-    { name: "Repair", charge: 300, shop: 0, note: "minimum", kind: "roadside" },
-    { name: "Repair", charge: 1000, shop: 0, note: "maximum", kind: "roadside" },
-    { name: "Flipping Vehicles", charge: 100, shop: 0, note: "minimum", kind: "roadside" },
-    { name: "Flipping Vehicles", charge: 500, shop: 0, note: "maximum", kind: "roadside" },
-    { name: "Refueling", charge: 200, shop: 0, note: "minimum", kind: "roadside" },
-    { name: "Refueling", charge: 250, shop: 0, note: "maximum", kind: "roadside" },
-    {
-      name: "Wash / Impound / Lockpicking",
-      charge: 0,
-      shop: 0,
-      chargeLabel: "Part of service",
-      shopLabel: "n/a",
-      note: "included in service",
-      kind: "roadside",
-    },
+  cosmetic: [
+    { name: "Xenon Colour", charge: 1000, shop: 0, code: "XC", kind: "finish" },
+    { name: "Stance Menu", charge: 5000, shop: 0, code: "Stance", kind: "finish" },
+    { name: "Wheels", charge: 2000, shop: 0, code: "Wheels", kind: "finish" },
+    { name: "Bike Wheels", charge: 1000, shop: 0, code: "Wheels", note: "each", kind: "finish" },
+    { name: "Tire Smoke", charge: 500, shop: 0, code: "Smoke", kind: "finish" },
+    { name: "Underglow Full", charge: 8000, shop: 0, code: "UG x 4", kind: "finish" },
+    { name: "Underglow One Side", charge: 2000, shop: 0, code: "UG", kind: "finish" },
+  ],
+  text: [
+    { name: "Xenon Lights", charge: 0, shop: 0, code: "XL", note: "text only", kind: "text" },
+    { name: "Livery", charge: 0, shop: 0, code: "Livery", note: "text only", kind: "text" },
+    { name: "Plate", charge: 0, shop: 0, code: "Plate", note: "text only", kind: "text" },
+    { name: "Tint", charge: 0, shop: 0, code: "Tint", note: "text only", kind: "text" },
   ],
 };
 
 const state = {
-  activeTab: "cosmetic",
+  activeTab: "paint",
   items: [],
 };
 
@@ -56,9 +40,12 @@ const chargeTotal = document.querySelector("#chargeTotal");
 const shopTotal = document.querySelector("#shopTotal");
 const profitTotal = document.querySelector("#profitTotal");
 const itemCount = document.querySelector("#itemCount");
+const copyText = document.querySelector("#copyText");
 const customName = document.querySelector("#customName");
 const customCharge = document.querySelector("#customCharge");
 const customShop = document.querySelector("#customShop");
+const customCode = document.querySelector("#customCode");
+const copyButton = document.querySelector("#copyButton");
 
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -70,14 +57,17 @@ function formatMoney(value) {
   return money.format(value);
 }
 
-function formatItemPrice(item, field) {
-  const label = item[`${field}Label`];
-  return label || formatMoney(item[field]);
+function createId() {
+  if (crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+
+  return `${Date.now()}-${Math.random()}`;
 }
 
 function addItem(item) {
   state.items.push({
-    id: crypto.randomUUID(),
+    id: createId(),
     ...item,
   });
   renderReceipt();
@@ -92,22 +82,14 @@ function renderButtons() {
   buttonGrid.innerHTML = "";
 
   pricingGroups[state.activeTab].forEach((item) => {
-    if (item.disabled) {
-      const heading = document.createElement("div");
-      heading.className = "group-heading";
-      heading.textContent = item.name;
-      buttonGrid.append(heading);
-      return;
-    }
-
     const button = document.createElement("button");
     button.type = "button";
     button.className = "price-button";
     button.dataset.kind = item.kind;
     button.innerHTML = `
       <span class="button-title">${item.name}</span>
-      <span class="button-meta">${item.note || "Tap to add to the job"}</span>
-      <span class="button-price">${formatItemPrice(item, "charge")} charge / ${formatItemPrice(item, "shop")} shop</span>
+      <span class="button-meta">${item.note || item.code}</span>
+      <span class="button-price">${formatMoney(item.charge)} client / ${formatMoney(item.shop)} shop</span>
     `;
     button.addEventListener("click", () => addItem(item));
     buttonGrid.append(button);
@@ -117,11 +99,13 @@ function renderButtons() {
 function renderReceipt() {
   const totalCharge = state.items.reduce((sum, item) => sum + item.charge, 0);
   const totalShop = state.items.reduce((sum, item) => sum + item.shop, 0);
+  const summaryText = state.items.map((item) => item.code).filter(Boolean).join(", ");
 
   chargeTotal.textContent = formatMoney(totalCharge);
   shopTotal.textContent = formatMoney(totalShop);
   profitTotal.textContent = formatMoney(totalCharge - totalShop);
   itemCount.textContent = `${state.items.length} ${state.items.length === 1 ? "item" : "items"}`;
+  copyText.value = summaryText;
 
   receiptList.innerHTML = "";
 
@@ -139,7 +123,7 @@ function renderReceipt() {
     row.innerHTML = `
       <div>
         <strong>${item.name}</strong>
-        <span>${formatItemPrice(item, "charge")} charge / ${formatItemPrice(item, "shop")} shop</span>
+        <span>${item.code} - ${formatMoney(item.charge)} client / ${formatMoney(item.shop)} shop</span>
       </div>
       <button class="remove-button" type="button" aria-label="Remove ${item.name}">x</button>
     `;
@@ -166,15 +150,34 @@ document.querySelector("#clearButton").addEventListener("click", () => {
   renderReceipt();
 });
 
+copyButton.addEventListener("click", async () => {
+  copyText.select();
+  copyText.setSelectionRange(0, copyText.value.length);
+
+  try {
+    await navigator.clipboard.writeText(copyText.value);
+    copyButton.textContent = "Copied";
+  } catch {
+    document.execCommand("copy");
+    copyButton.textContent = "Copied";
+  }
+
+  setTimeout(() => {
+    copyButton.textContent = "Copy text";
+  }, 1200);
+});
+
 document.querySelector("#addCustomButton").addEventListener("click", () => {
   const name = customName.value.trim() || "Custom item";
   const charge = Number(customCharge.value) || 0;
   const shop = Number(customShop.value) || 0;
+  const code = customCode.value.trim() || name;
 
-  addItem({ name, charge, shop, kind: "custom" });
+  addItem({ name, charge, shop, code, kind: "custom" });
   customName.value = "";
   customCharge.value = "";
   customShop.value = "";
+  customCode.value = "";
 });
 
 renderButtons();
