@@ -155,6 +155,48 @@ label span {
   gap: 10px;
 }
 
+.color-tool {
+  display: grid;
+  grid-template-columns: 140px minmax(220px, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.color-tool[hidden] {
+  display: none;
+}
+
+.color-preview {
+  min-height: 188px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #080864;
+}
+
+.color-controls,
+.rgb-values {
+  display: grid;
+  gap: 10px;
+}
+
+.color-controls {
+  grid-template-columns: 90px 1fr;
+}
+
+.rgb-values {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.color-tool .primary-button {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
 .price-button {
   display: grid;
   gap: 7px;
@@ -358,6 +400,9 @@ textarea {
 
   .totals,
   .tabs,
+  .color-tool,
+  .color-controls,
+  .rgb-values,
   .custom-row {
     grid-template-columns: 1fr;
   }

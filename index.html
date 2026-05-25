@@ -43,6 +43,35 @@
             <button class="tab" type="button" data-tab="text">Text Only</button>
           </div>
 
+          <section id="colorTool" class="color-tool" aria-label="RGB color picker" hidden>
+            <div class="color-preview" id="colorPreview"></div>
+            <div class="color-controls">
+              <label>
+                <span>Color</span>
+                <input id="colorPicker" type="color" value="#080864" />
+              </label>
+              <label>
+                <span>Hex</span>
+                <input id="hexInput" type="text" value="#080864" maxlength="7" />
+              </label>
+            </div>
+            <div class="rgb-values">
+              <label>
+                <span>Red</span>
+                <input id="redValue" type="number" min="0" max="255" value="8" />
+              </label>
+              <label>
+                <span>Green</span>
+                <input id="greenValue" type="number" min="0" max="255" value="8" />
+              </label>
+              <label>
+                <span>Blue</span>
+                <input id="blueValue" type="number" min="0" max="255" value="100" />
+              </label>
+            </div>
+            <button id="addColorButton" type="button" class="primary-button">Add RGB to text</button>
+          </section>
+
           <div id="buttonGrid" class="button-grid" aria-live="polite"></div>
         </div>
 

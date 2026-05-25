@@ -46,6 +46,14 @@ const customCharge = document.querySelector("#customCharge");
 const customShop = document.querySelector("#customShop");
 const customCode = document.querySelector("#customCode");
 const copyButton = document.querySelector("#copyButton");
+const colorTool = document.querySelector("#colorTool");
+const colorPreview = document.querySelector("#colorPreview");
+const colorPicker = document.querySelector("#colorPicker");
+const hexInput = document.querySelector("#hexInput");
+const redValue = document.querySelector("#redValue");
+const greenValue = document.querySelector("#greenValue");
+const blueValue = document.querySelector("#blueValue");
+const addColorButton = document.querySelector("#addColorButton");
 
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -55,6 +63,56 @@ const money = new Intl.NumberFormat("en-US", {
 
 function formatMoney(value) {
   return money.format(value);
+}
+
+function clampColor(value) {
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) {
+    return 0;
+  }
+
+  return Math.min(255, Math.max(0, Math.round(number)));
+}
+
+function componentToHex(value) {
+  return clampColor(value).toString(16).padStart(2, "0");
+}
+
+function rgbToHex(red, green, blue) {
+  return `#${componentToHex(red)}${componentToHex(green)}${componentToHex(blue)}`;
+}
+
+function hexToRgb(hex) {
+  const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+
+  if (!match) {
+    return null;
+  }
+
+  return {
+    red: parseInt(match[1], 16),
+    green: parseInt(match[2], 16),
+    blue: parseInt(match[3], 16),
+  };
+}
+
+function setRgbValues(red, green, blue) {
+  const nextRed = clampColor(red);
+  const nextGreen = clampColor(green);
+  const nextBlue = clampColor(blue);
+  const nextHex = rgbToHex(nextRed, nextGreen, nextBlue);
+
+  redValue.value = nextRed;
+  greenValue.value = nextGreen;
+  blueValue.value = nextBlue;
+  hexInput.value = nextHex;
+  colorPicker.value = nextHex;
+  colorPreview.style.background = nextHex;
+}
+
+function updateColorToolVisibility() {
+  colorTool.hidden = state.activeTab !== "cosmetic";
 }
 
 function createId() {
@@ -175,6 +233,7 @@ document.querySelectorAll(".tab").forEach((tab) => {
   tab.addEventListener("click", () => {
     state.activeTab = tab.dataset.tab;
     document.querySelectorAll(".tab").forEach((item) => item.classList.toggle("is-active", item === tab));
+    updateColorToolVisibility();
     renderButtons();
   });
 });
@@ -219,5 +278,40 @@ document.querySelector("#addCustomButton").addEventListener("click", () => {
   customCode.value = "";
 });
 
+colorPicker.addEventListener("input", () => {
+  const rgb = hexToRgb(colorPicker.value);
+
+  if (rgb) {
+    setRgbValues(rgb.red, rgb.green, rgb.blue);
+  }
+});
+
+hexInput.addEventListener("input", () => {
+  const rgb = hexToRgb(hexInput.value);
+
+  if (rgb) {
+    setRgbValues(rgb.red, rgb.green, rgb.blue);
+  }
+});
+
+[redValue, greenValue, blueValue].forEach((input) => {
+  input.addEventListener("input", () => {
+    setRgbValues(redValue.value, greenValue.value, blueValue.value);
+  });
+});
+
+addColorButton.addEventListener("click", () => {
+  const code = `RGB ${redValue.value}, ${greenValue.value}, ${blueValue.value}`;
+  addItem({
+    name: "RGB Color",
+    charge: 0,
+    shop: 0,
+    code,
+    kind: "custom",
+  });
+});
+
+updateColorToolVisibility();
+setRgbValues(redValue.value, greenValue.value, blueValue.value);
 renderButtons();
 renderReceipt();
