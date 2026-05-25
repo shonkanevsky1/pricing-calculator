@@ -202,12 +202,12 @@
 
       .color-tool {
         display: grid;
-        grid-template-columns: 150px minmax(220px, 1fr);
-        gap: 12px;
-        padding: 12px;
+        grid-template-columns: minmax(180px, 0.8fr) minmax(260px, 1.2fr);
+        gap: 16px;
+        padding: 16px;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #ffffff;
+        background: linear-gradient(135deg, #ffffff 0%, #fff6dc 100%);
       }
 
       .color-tool[hidden] {
@@ -215,10 +215,32 @@
       }
 
       .color-preview {
-        min-height: 190px;
-        border: 1px solid var(--line);
+        display: grid;
+        align-content: end;
+        min-height: 260px;
+        padding: 14px;
+        border: 1px solid rgb(32 27 22 / 18%);
         border-radius: 8px;
         background: #080864;
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 30%), 0 18px 40px rgb(32 27 22 / 16%);
+      }
+
+      .color-preview-text {
+        display: grid;
+        gap: 3px;
+        width: fit-content;
+        max-width: 100%;
+        padding: 9px 11px;
+        border-radius: 8px;
+        background: rgb(255 255 255 / 88%);
+        color: #17120d;
+        font-weight: 700;
+      }
+
+      .color-preview-text span {
+        color: #5f5549;
+        font-size: 0.8rem;
+        font-weight: 400;
       }
 
       .color-controls,
@@ -228,12 +250,53 @@
       }
 
       .color-controls {
-        grid-template-columns: 90px 1fr;
+        grid-template-columns: 96px 1fr;
+        align-content: start;
+      }
+
+      .color-controls label,
+      .rgb-values label {
+        display: grid;
+        gap: 6px;
+      }
+
+      input[type="color"] {
+        min-height: 76px;
+        padding: 5px;
+      }
+
+      input[type="color"]::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+
+      input[type="color"]::-webkit-color-swatch {
+        border: 0;
+        border-radius: 6px;
       }
 
       .rgb-values {
         grid-column: 1 / -1;
         grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .rgb-values input {
+        font-size: 1.25rem;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .swatches {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+        gap: 8px;
+      }
+
+      .swatch {
+        min-height: 42px;
+        border: 2px solid rgb(255 255 255 / 90%);
+        border-radius: 8px;
+        box-shadow: 0 0 0 1px rgb(32 27 22 / 20%);
       }
 
       .color-tool .primary-button {
@@ -430,7 +493,12 @@
           </div>
 
           <section id="colorTool" class="color-tool" aria-label="RGB color picker" hidden>
-            <div class="color-preview" id="colorPreview"></div>
+            <div class="color-preview" id="colorPreview">
+              <div class="color-preview-text">
+                <strong id="rgbPreviewText">RGB 8, 8, 100</strong>
+                <span id="hexPreviewText">#080864</span>
+              </div>
+            </div>
             <div class="color-controls">
               <label>
                 <span>Color</span>
@@ -455,6 +523,7 @@
                 <input id="blueValue" type="number" min="0" max="255" value="100" />
               </label>
             </div>
+            <div id="swatches" class="swatches" aria-label="Quick colors"></div>
             <button id="addColorButton" type="button" class="primary-button">Add RGB to text</button>
           </section>
 
@@ -555,12 +624,30 @@
       const copyButton = document.querySelector("#copyButton");
       const colorTool = document.querySelector("#colorTool");
       const colorPreview = document.querySelector("#colorPreview");
+      const rgbPreviewText = document.querySelector("#rgbPreviewText");
+      const hexPreviewText = document.querySelector("#hexPreviewText");
       const colorPicker = document.querySelector("#colorPicker");
       const hexInput = document.querySelector("#hexInput");
       const redValue = document.querySelector("#redValue");
       const greenValue = document.querySelector("#greenValue");
       const blueValue = document.querySelector("#blueValue");
       const addColorButton = document.querySelector("#addColorButton");
+      const swatches = document.querySelector("#swatches");
+
+      const quickColors = [
+        "#080864",
+        "#d90000",
+        "#ff7a00",
+        "#ffd400",
+        "#46ad2f",
+        "#00a7d8",
+        "#264cff",
+        "#8d35d6",
+        "#ff4eb8",
+        "#ffffff",
+        "#9a9a9a",
+        "#050505",
+      ];
 
       const money = new Intl.NumberFormat("en-US", {
         style: "currency",
@@ -615,6 +702,8 @@
         hexInput.value = nextHex;
         colorPicker.value = nextHex;
         colorPreview.style.background = nextHex;
+        rgbPreviewText.textContent = `RGB ${nextRed}, ${nextGreen}, ${nextBlue}`;
+        hexPreviewText.textContent = nextHex.toUpperCase();
       }
 
       function addItem(item) {
@@ -806,6 +895,22 @@
           code: `RGB ${redValue.value}, ${greenValue.value}, ${blueValue.value}`,
           kind: "custom",
         });
+      });
+
+      quickColors.forEach((hex) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "swatch";
+        button.style.background = hex;
+        button.setAttribute("aria-label", `Choose ${hex}`);
+        button.addEventListener("click", () => {
+          const rgb = hexToRgb(hex);
+
+          if (rgb) {
+            setRgbValues(rgb.red, rgb.green, rgb.blue);
+          }
+        });
+        swatches.append(button);
       });
 
       updateColorToolVisibility();
