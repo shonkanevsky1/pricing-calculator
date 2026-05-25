@@ -27,6 +27,7 @@ const pricingGroups = {
     { name: "Plate", charge: 0, shop: 0, code: "Plate", note: "enter price", kind: "text", promptPrice: true },
     { name: "Tint", charge: 0, shop: 0, code: "Tint", note: "enter price", kind: "text", promptPrice: true },
   ],
+  color: [],
 };
 
 const state = {
@@ -112,7 +113,7 @@ function setRgbValues(red, green, blue) {
 }
 
 function updateColorToolVisibility() {
-  colorTool.hidden = state.activeTab !== "cosmetic";
+  colorTool.hidden = state.activeTab !== "color";
 }
 
 function createId() {
