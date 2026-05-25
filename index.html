@@ -3,8 +3,393 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Shop Pricing Calculator</title>
-    <link rel="stylesheet" href="styles.css" />
+    <title>GTA RP Pricing Calculator</title>
+    <style>
+      :root {
+        --bg: #f4f1ea;
+        --panel: #fffdf8;
+        --ink: #201b16;
+        --muted: #6f675c;
+        --line: #d9d0c1;
+        --gold: #c99b00;
+        --gold-dark: #8d6c00;
+        --shadow: 0 18px 50px rgb(42 32 17 / 12%);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .app-shell {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 24px 0;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+      }
+
+      .summary-panel {
+        display: grid;
+        grid-template-columns: minmax(220px, 1fr) minmax(360px, 1.3fr) auto;
+        gap: 18px;
+        align-items: center;
+        padding: 18px;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        color: var(--gold-dark);
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(1.35rem, 2vw, 2.1rem);
+      }
+
+      h2 {
+        font-size: 1.08rem;
+      }
+
+      .totals {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .totals div {
+        min-height: 84px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #f8f2dd;
+      }
+
+      .totals span,
+      .receipt-header span,
+      label span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .totals strong {
+        display: block;
+        margin-top: 8px;
+        font-size: clamp(1.35rem, 2.8vw, 2.35rem);
+      }
+
+      .quick-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: 18px;
+        margin-top: 18px;
+      }
+
+      .menu-panel,
+      .receipt-panel {
+        padding: 16px;
+      }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .tab,
+      .ghost-button,
+      .danger-button,
+      .primary-button,
+      .price-button,
+      .remove-button {
+        min-height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fffaf0;
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      .tab.is-active,
+      .primary-button {
+        background: var(--gold);
+        border-color: var(--gold-dark);
+      }
+
+      .button-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 10px;
+      }
+
+      .price-button {
+        display: grid;
+        gap: 7px;
+        justify-items: start;
+        min-height: 112px;
+        padding: 13px;
+        text-align: left;
+      }
+
+      .price-button:hover,
+      .price-button:focus-visible {
+        border-color: var(--gold-dark);
+        outline: 3px solid rgb(201 155 0 / 20%);
+      }
+
+      .price-button[data-kind="paint"] {
+        background: #fff1c0;
+      }
+
+      .price-button[data-kind="finish"] {
+        background: #e7f4e3;
+      }
+
+      .price-button[data-kind="text"] {
+        background: #e5f0fb;
+      }
+
+      .button-title {
+        font-size: 1rem;
+      }
+
+      .button-meta {
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-weight: 400;
+      }
+
+      .button-price {
+        align-self: end;
+        font-size: 1.05rem;
+      }
+
+      .color-tool {
+        display: grid;
+        grid-template-columns: 150px minmax(220px, 1fr);
+        gap: 12px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .color-tool[hidden] {
+        display: none;
+      }
+
+      .color-preview {
+        min-height: 190px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #080864;
+      }
+
+      .color-controls,
+      .rgb-values {
+        display: grid;
+        gap: 10px;
+      }
+
+      .color-controls {
+        grid-template-columns: 90px 1fr;
+      }
+
+      .rgb-values {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .color-tool .primary-button {
+        grid-column: 1 / -1;
+        margin-top: 0;
+      }
+
+      .receipt-panel {
+        align-self: start;
+      }
+
+      .receipt-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .receipt-list {
+        display: grid;
+        gap: 8px;
+        min-height: 150px;
+        margin-bottom: 16px;
+      }
+
+      .empty-state {
+        display: grid;
+        place-items: center;
+        min-height: 150px;
+        margin: 0;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .receipt-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        align-items: center;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .receipt-item strong,
+      .receipt-item span {
+        display: block;
+      }
+
+      .receipt-item span {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .remove-button {
+        width: 36px;
+        min-height: 36px;
+        padding: 0;
+      }
+
+      .copy-line,
+      .custom-line,
+      .custom-row {
+        display: grid;
+        gap: 8px;
+      }
+
+      .copy-line {
+        margin-bottom: 10px;
+      }
+
+      .custom-row {
+        grid-template-columns: 1fr 1fr;
+        margin-top: 10px;
+      }
+
+      .custom-code {
+        margin-top: 10px;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      input {
+        min-height: 42px;
+      }
+
+      textarea {
+        min-height: 76px;
+        resize: vertical;
+      }
+
+      .primary-button,
+      .ghost-button,
+      .danger-button {
+        padding: 0 16px;
+      }
+
+      .primary-button {
+        width: 100%;
+        margin-top: 12px;
+      }
+
+      .danger-button {
+        background: #ffe8e6;
+        border-color: #d77d78;
+      }
+
+      @media (max-width: 900px) {
+        .summary-panel,
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+
+        .quick-actions {
+          justify-content: stretch;
+        }
+
+        .quick-actions button {
+          flex: 1;
+        }
+      }
+
+      @media (max-width: 580px) {
+        .app-shell {
+          width: min(100% - 20px, 1180px);
+          padding: 10px 0;
+        }
+
+        .summary-panel,
+        .menu-panel,
+        .receipt-panel {
+          padding: 12px;
+        }
+
+        .totals,
+        .tabs,
+        .color-tool,
+        .color-controls,
+        .rgb-values,
+        .custom-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
   </head>
   <body>
     <main class="app-shell">
@@ -107,6 +492,7 @@
               <input id="customShop" type="number" min="0" step="50" placeholder="0" />
             </label>
           </div>
+
           <label class="custom-line custom-code">
             <span>Text label</span>
             <input id="customCode" type="text" placeholder="Example: Plate" />
@@ -117,6 +503,315 @@
       </section>
     </main>
 
-    <script src="script-v5.js"></script>
+    <script>
+      const pricingGroups = {
+        paint: [
+          { name: "Pedal Bikes Paint", charge: 0, shop: 0, code: "Paint", kind: "paint" },
+          { name: "Motorcycles Paint", charge: 1000, shop: 0, code: "Paint", kind: "paint" },
+          { name: "Cars Paint", charge: 2000, shop: 0, code: "Paint", kind: "paint" },
+          { name: "SUVs / Trucks Paint", charge: 2500, shop: 0, code: "Paint", kind: "paint" },
+          { name: "Pedal Bikes Chameleon", charge: 500, shop: 0, code: "Chameleon", kind: "paint" },
+          { name: "Motorcycles Chameleon", charge: 2000, shop: 0, code: "Chameleon", kind: "paint" },
+          { name: "Cars Chameleon", charge: 4000, shop: 0, code: "Chameleon", kind: "paint" },
+          { name: "SUVs / Trucks Chameleon", charge: 5000, shop: 0, code: "Chameleon", kind: "paint" },
+          { name: "Primary Paint Type to Chrome", charge: 3000, shop: 0, code: "PPT", kind: "finish" },
+          { name: "Primary Paint Type", charge: 1000, shop: 0, code: "PPT", kind: "finish" },
+          { name: "Secondary Paint Type", charge: 1000, shop: 0, code: "SPT", kind: "finish" },
+        ],
+        cosmetic: [
+          { name: "Xenon Colour", charge: 1000, shop: 0, code: "XC", kind: "finish" },
+          { name: "Stance Menu", charge: 5000, shop: 0, code: "Stance", kind: "finish" },
+          { name: "Wheels", charge: 2000, shop: 0, code: "Wheels", kind: "finish" },
+          { name: "Bike Wheels", charge: 1000, shop: 0, code: "Wheels", note: "each", kind: "finish" },
+          { name: "Tire Smoke", charge: 500, shop: 0, code: "Smoke", kind: "finish" },
+          { name: "Underglow Full", charge: 8000, shop: 0, code: "UG x 4", kind: "finish" },
+          { name: "Underglow One Side", charge: 2000, shop: 0, code: "UG", kind: "finish" },
+        ],
+        color: [],
+        text: [
+          { name: "Xenon Lights", charge: 0, shop: 0, code: "XL", note: "enter price", kind: "text", promptPrice: true },
+          { name: "Livery", charge: 0, shop: 0, code: "Livery", note: "enter price", kind: "text", promptPrice: true },
+          { name: "Plate", charge: 0, shop: 0, code: "Plate", note: "enter price", kind: "text", promptPrice: true },
+          { name: "Tint", charge: 0, shop: 0, code: "Tint", note: "enter price", kind: "text", promptPrice: true },
+        ],
+      };
+
+      const state = {
+        activeTab: "paint",
+        items: [],
+      };
+
+      const buttonGrid = document.querySelector("#buttonGrid");
+      const receiptList = document.querySelector("#receiptList");
+      const chargeTotal = document.querySelector("#chargeTotal");
+      const shopTotal = document.querySelector("#shopTotal");
+      const profitTotal = document.querySelector("#profitTotal");
+      const itemCount = document.querySelector("#itemCount");
+      const copyText = document.querySelector("#copyText");
+      const customName = document.querySelector("#customName");
+      const customCharge = document.querySelector("#customCharge");
+      const customShop = document.querySelector("#customShop");
+      const customCode = document.querySelector("#customCode");
+      const copyButton = document.querySelector("#copyButton");
+      const colorTool = document.querySelector("#colorTool");
+      const colorPreview = document.querySelector("#colorPreview");
+      const colorPicker = document.querySelector("#colorPicker");
+      const hexInput = document.querySelector("#hexInput");
+      const redValue = document.querySelector("#redValue");
+      const greenValue = document.querySelector("#greenValue");
+      const blueValue = document.querySelector("#blueValue");
+      const addColorButton = document.querySelector("#addColorButton");
+
+      const money = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      });
+
+      function formatMoney(value) {
+        return money.format(value);
+      }
+
+      function createId() {
+        return `${Date.now()}-${Math.random()}`;
+      }
+
+      function clampColor(value) {
+        const number = Number(value);
+        return Number.isFinite(number) ? Math.min(255, Math.max(0, Math.round(number))) : 0;
+      }
+
+      function componentToHex(value) {
+        return clampColor(value).toString(16).padStart(2, "0");
+      }
+
+      function rgbToHex(red, green, blue) {
+        return `#${componentToHex(red)}${componentToHex(green)}${componentToHex(blue)}`;
+      }
+
+      function hexToRgb(hex) {
+        const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+
+        if (!match) {
+          return null;
+        }
+
+        return {
+          red: parseInt(match[1], 16),
+          green: parseInt(match[2], 16),
+          blue: parseInt(match[3], 16),
+        };
+      }
+
+      function setRgbValues(red, green, blue) {
+        const nextRed = clampColor(red);
+        const nextGreen = clampColor(green);
+        const nextBlue = clampColor(blue);
+        const nextHex = rgbToHex(nextRed, nextGreen, nextBlue);
+
+        redValue.value = nextRed;
+        greenValue.value = nextGreen;
+        blueValue.value = nextBlue;
+        hexInput.value = nextHex;
+        colorPicker.value = nextHex;
+        colorPreview.style.background = nextHex;
+      }
+
+      function addItem(item) {
+        state.items.push({
+          id: createId(),
+          ...item,
+        });
+        renderReceipt();
+      }
+
+      function readPrice(label) {
+        const value = window.prompt(label, "0");
+
+        if (value === null) {
+          return null;
+        }
+
+        const cleanedValue = value.replace(/[$,\s]/g, "");
+        const price = Number(cleanedValue);
+
+        if (!Number.isFinite(price) || price < 0) {
+          window.alert("Please enter a valid price.");
+          return readPrice(label);
+        }
+
+        return price;
+      }
+
+      function addPriceButtonItem(item) {
+        if (!item.promptPrice) {
+          addItem(item);
+          return;
+        }
+
+        const charge = readPrice(`Client price for ${item.name}`);
+
+        if (charge === null) {
+          return;
+        }
+
+        const shop = readPrice(`Shop cost for ${item.name}`);
+
+        if (shop === null) {
+          return;
+        }
+
+        addItem({ ...item, charge, shop });
+      }
+
+      function removeItem(id) {
+        state.items = state.items.filter((item) => item.id !== id);
+        renderReceipt();
+      }
+
+      function updateColorToolVisibility() {
+        colorTool.hidden = state.activeTab !== "color";
+      }
+
+      function renderButtons() {
+        buttonGrid.innerHTML = "";
+
+        pricingGroups[state.activeTab].forEach((item) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "price-button";
+          button.dataset.kind = item.kind;
+          button.innerHTML = `
+            <span class="button-title">${item.name}</span>
+            <span class="button-meta">${item.note || item.code}</span>
+            <span class="button-price">${formatMoney(item.charge)} client / ${formatMoney(item.shop)} shop</span>
+          `;
+          button.addEventListener("click", () => addPriceButtonItem(item));
+          buttonGrid.append(button);
+        });
+      }
+
+      function renderReceipt() {
+        const totalCharge = state.items.reduce((sum, item) => sum + item.charge, 0);
+        const totalShop = state.items.reduce((sum, item) => sum + item.shop, 0);
+        const summaryText = state.items.map((item) => item.code).filter(Boolean).join(", ");
+
+        chargeTotal.textContent = formatMoney(totalCharge);
+        shopTotal.textContent = formatMoney(totalShop);
+        profitTotal.textContent = formatMoney(totalCharge - totalShop);
+        itemCount.textContent = `${state.items.length} ${state.items.length === 1 ? "item" : "items"}`;
+        copyText.value = summaryText;
+
+        receiptList.innerHTML = "";
+
+        if (state.items.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "Press a price button to add it here.";
+          receiptList.append(empty);
+          return;
+        }
+
+        state.items.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "receipt-item";
+          row.innerHTML = `
+            <div>
+              <strong>${item.name}</strong>
+              <span>${item.code} - ${formatMoney(item.charge)} client / ${formatMoney(item.shop)} shop</span>
+            </div>
+            <button class="remove-button" type="button" aria-label="Remove ${item.name}">x</button>
+          `;
+          row.querySelector("button").addEventListener("click", () => removeItem(item.id));
+          receiptList.append(row);
+        });
+      }
+
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.activeTab = tab.dataset.tab;
+          document.querySelectorAll(".tab").forEach((item) => item.classList.toggle("is-active", item === tab));
+          updateColorToolVisibility();
+          renderButtons();
+        });
+      });
+
+      document.querySelector("#undoButton").addEventListener("click", () => {
+        state.items.pop();
+        renderReceipt();
+      });
+
+      document.querySelector("#clearButton").addEventListener("click", () => {
+        state.items = [];
+        renderReceipt();
+      });
+
+      copyButton.addEventListener("click", async () => {
+        copyText.select();
+        copyText.setSelectionRange(0, copyText.value.length);
+
+        try {
+          await navigator.clipboard.writeText(copyText.value);
+          copyButton.textContent = "Copied";
+        } catch {
+          document.execCommand("copy");
+          copyButton.textContent = "Copied";
+        }
+
+        setTimeout(() => {
+          copyButton.textContent = "Copy text";
+        }, 1200);
+      });
+
+      document.querySelector("#addCustomButton").addEventListener("click", () => {
+        const name = customName.value.trim() || "Custom item";
+        const charge = Number(customCharge.value) || 0;
+        const shop = Number(customShop.value) || 0;
+        const code = customCode.value.trim() || name;
+
+        addItem({ name, charge, shop, code, kind: "custom" });
+        customName.value = "";
+        customCharge.value = "";
+        customShop.value = "";
+        customCode.value = "";
+      });
+
+      colorPicker.addEventListener("input", () => {
+        const rgb = hexToRgb(colorPicker.value);
+
+        if (rgb) {
+          setRgbValues(rgb.red, rgb.green, rgb.blue);
+        }
+      });
+
+      hexInput.addEventListener("input", () => {
+        const rgb = hexToRgb(hexInput.value);
+
+        if (rgb) {
+          setRgbValues(rgb.red, rgb.green, rgb.blue);
+        }
+      });
+
+      [redValue, greenValue, blueValue].forEach((input) => {
+        input.addEventListener("input", () => {
+          setRgbValues(redValue.value, greenValue.value, blueValue.value);
+        });
+      });
+
+      addColorButton.addEventListener("click", () => {
+        addItem({
+          name: "RGB Color",
+          charge: 0,
+          shop: 0,
+          code: `RGB ${redValue.value}, ${greenValue.value}, ${blueValue.value}`,
+          kind: "custom",
+        });
+      });
+
+      updateColorToolVisibility();
+      setRgbValues(redValue.value, greenValue.value, blueValue.value);
+      renderButtons();
+      renderReceipt();
+    </script>
   </body>
 </html>
